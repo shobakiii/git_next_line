@@ -1,3 +1,14 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   get_next_line.h                                    :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: shoubakiii <shoubakiii@student.42.fr>      +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/31 02:32:39 by shoubakiii        #+#    #+#             */
+/*   Updated: 2026/12/31 02:51:16 by shoubakiii       ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
 
 #ifndef GET_NEXT_LINE_H
 # define GET_NEXT_LINE_H
@@ -8,6 +19,13 @@
 # ifndef BUFFER_SIZE
 #  define BUFFER_SIZE 42
 # endif
+
+typedef struct s_gnl_buffer
+{
+	char	*data;
+	size_t	len;
+	size_t	capacity;
+}	t_gnl_buffer;
 
 char	*get_next_line(int fd);
 

@@ -1,49 +1,70 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   get_next_line.c                                    :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: shoubakiii <shoubakiii@student.42.fr>      +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/31 02:53:05 by shoubakiii        #+#    #+#             */
+/*   Updated: 2026/12/31 02:53:08 by shoubakiii       ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
 
 #include "get_next_line.h"
 
+static int	reserve_buffer(t_gnl_buffer *buf)
+{
+	char	*temp;
+	size_t	capacity;
+	size_t	i;
+
+	if (buf->capacity - buf->len > (size_t)BUFFER_SIZE)
+		return (1);
+	capacity = buf->capacity * 2;
+	if (capacity < buf->len + (size_t)BUFFER_SIZE + 1)
+		capacity = buf->len + (size_t)BUFFER_SIZE + 1;
+	temp = malloc(capacity);
+	if (!temp)
+		return (0);
+	i = 0;
+	while (i < buf->len)
+	{
+		temp[i] = buf->data[i];
+		i++;
+	}
+	temp[i] = '\0';
+	free(buf->data);
+	buf->data = temp;
+	buf->capacity = capacity;
+	return (1);
+}
+
 static char	*read_to_stash(int fd, char *stash)
 {
-	char	*buffer;
-	char	*temp;
-	ssize_t	byte_r;
+	t_gnl_buffer	buf;
+	ssize_t			byte_r;
+	size_t			start;
 
-	buffer = malloc(BUFFER_SIZE + 1);
-	if (!buffer)
-		return (free(stash), NULL);
-	if (!stash)
+	buf.data = stash;
+	buf.len = ft_strlen(stash);
+	buf.capacity = buf.len + 1;
+	start = 0;
+	while (!buf.data || !ft_strchr(buf.data + start, '\n'))
 	{
-		stash = ft_strdup("");
-		if (!stash)
-			return (free(buffer), NULL);
-	}
-	byte_r = 1;
-	while (!ft_strchr(stash, '\n') && byte_r > 0)
-	{
-		byte_r = read(fd, buffer, BUFFER_SIZE);
+		if (!reserve_buffer(&buf))
+			return (free(buf.data), NULL);
+		start = buf.len;
+		byte_r = read(fd, buf.data + buf.len, BUFFER_SIZE);
 		if (byte_r < 0)
-		{
-			free(buffer);
-			free(stash);
-			return (NULL);
-		}
-		buffer[byte_r] = '\0';
-		if (byte_r > 0)
-		{
-			temp = ft_strjoin(stash, buffer);
-			if (!temp)
-			{
-				free(buffer);
-				free(stash);
-				return (NULL);
-			}
-			free(stash);
-			stash = temp;
-		}
+			return (free(buf.data), NULL);
+		if (byte_r == 0)
+			break ;
+		buf.len += byte_r;
+		buf.data[buf.len] = '\0';
 	}
-	free(buffer);
-	if (!stash[0])
-		return (free(stash), NULL);
-	return (stash);
+	if (!buf.len)
+		return (free(buf.data), NULL);
+	return (buf.data);
 }
 
 static char	*get_line(char *stash)
